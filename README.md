@@ -3,34 +3,39 @@
 Personal fork of [Semantic Result Formats][upstream] (SRF), the MediaWiki extension that provides
 additional result formats for [Semantic MediaWiki][smw] queries.
 
-This fork is maintained for use on [The Traditional Tune Archive](https://tunearch.org) (TTA).
+This fork was maintained for use on [The Traditional Tune Archive](https://tunearch.org) (TTA).
 Its purpose is a single change: a working `media` result format, without jPlayer
 ([upstream issue #822](https://github.com/SemanticMediaWiki/SemanticResultFormats/issues/822)).
-The change was also proposed upstream as
-[pull request #1179](https://github.com/SemanticMediaWiki/SemanticResultFormats/pull/1179).
-If it is merged, this fork will no longer be needed.
+
+> **Status:** the change was accepted upstream. [Pull request #1179](https://github.com/SemanticMediaWiki/SemanticResultFormats/pull/1179)
+> was merged into the `master` branch of Semantic Result Formats on 24 December 2026 (it was
+> not part of release 6.0.2, so it will be in the next release).
+> **If you run Semantic MediaWiki 7.2 or later, use the official extension, not this fork.**
+> This fork is only kept for wikis that cannot upgrade (see below).
 
 ## Branches
 
 | Branch | SRF base | MediaWiki | Semantic MediaWiki | Use it for |
 |---|---|---|---|---|
-| [`tta/5.2.0-native-media`](https://github.com/slkwd/SemanticResultFormats/tree/tta/5.2.0-native-media) | 5.2.0 | >= 1.39 | >= 4.2 | Wikis that cannot upgrade. **Installed on the TTA DEV and PROD wikis.** |
-| [`media-native-html5`](https://github.com/slkwd/SemanticResultFormats/tree/media-native-html5) | 6.0.2-alpha | >= 1.43 | >= 7.2 | Current versions. Same change as above. Not installed on any wiki yet. |
-| `media-native-html5-pr` | 6.0.2-alpha | >= 1.43 | >= 7.2 | Only used for the upstream pull request (the same code, with the original upstream README). |
+| [`tta/5.2.0-native-media`](https://github.com/slkwd/SemanticResultFormats/tree/tta/5.2.0-native-media) | 5.2.0 | >= 1.39 | >= 4.2 | **The reason this fork still exists.** Wikis that cannot upgrade to SMW 7.2. Installed (with a private layout on top) on the TTA DEV and PROD wikis. |
+| [`media-native-html5`](https://github.com/slkwd/SemanticResultFormats/tree/media-native-html5) | 6.0.2-alpha | >= 1.43 | >= 7.2 | **Obsolete.** The same change is in the official `master`; use that. |
+| `media-native-html5-pr` | 6.0.2-alpha | >= 1.43 | >= 7.2 | The branch of the merged pull request. Obsolete. |
 
-Both working branches contain the same `media` format. They differ only in the PHP class names
-used by `formats/media/MediaPlayer.php` (`Html` and `Title` moved to the `MediaWiki\` namespace
-in MediaWiki 1.40) and in the version requirements in `extension.json`.
+The upstream project does not update the 5.2.0 line, so `tta/5.2.0-native-media` is not
+maintained upstream. It contains the same `media` format as the official `master`. The code
+differs only in the PHP class names used by `formats/media/MediaPlayer.php` (`Html` and `Title`
+moved to the `MediaWiki\` namespace in MediaWiki 1.40) and in the version requirements in
+`extension.json`.
 
-**Pick the branch by the version of Semantic MediaWiki you run.** For example, MediaWiki 1.43
-with SMW 6.0.1 needs `tta/5.2.0-native-media`: the other branches refuse to load because they
-require SMW 7.2 or later.
+**Pick by the version of Semantic MediaWiki you run.** For example, MediaWiki 1.43 with SMW 6.0.1
+needs `tta/5.2.0-native-media`: the official `master` and the `media-native-html5` branch refuse
+to load because they require SMW 7.2 or later.
 
-## What changes compared to upstream
+## What the media format does
 
 The `media` result format used to rely on [jPlayer](https://jplayer.org), which is unmaintained
 (last release 2020), uses deprecated jQuery APIs and a Flash fallback, and renders an empty box
-on recent MediaWiki versions. In this fork:
+on recent MediaWiki versions. With the change:
 
 * the format renders native HTML5 `<audio>` and `<video>` elements;
 * a small dependency-free script (`formats/media/resources/ext.srf.formats.media.js`) adds
@@ -100,22 +105,22 @@ Whether a file actually plays depends on the browser.
 
 ## Installation
 
-The fork replaces the whole extension, so remove or rename the existing `SemanticResultFormats`
-directory first (keep a backup).
+With Semantic MediaWiki 7.2 or later, install the official extension (the fix is in its `master`
+branch and in the releases after 6.0.2) and ignore the rest of this section.
 
-1. In the `extensions` directory of the wiki, clone the branch that fits your versions:
+For older versions, the fork replaces the whole extension, so remove or rename the existing
+`SemanticResultFormats` directory first (keep a backup).
+
+1. In the `extensions` directory of the wiki, clone the branch:
 
        git clone --branch tta/5.2.0-native-media https://github.com/slkwd/SemanticResultFormats.git
-       # or, for Semantic MediaWiki 7.2 and later:
-       # git clone --branch media-native-html5 https://github.com/slkwd/SemanticResultFormats.git
 
 2. Keep the loading line you already have in `LocalSettings.php`
    (`wfLoadExtension( 'SemanticResultFormats' );`).
 3. If the wiki installs the extension with Composer, make sure Composer does not overwrite the
    directory, or install the PHP dependencies of the extension (`composer install --no-dev`
    inside its directory) if you need formats that use them.
-4. Check `"version"` in `extension.json`: `5.2.0` means the `tta` branch, `6.0.2-alpha` means
-   `media-native-html5`.
+4. Check `"version"` in `extension.json`: `5.2.0` means the `tta` branch.
 5. Run `php -l formats/media/MediaPlayer.php`, then reload the page.
 
 To update only the media format on a wiki that already runs the matching branch, copy the
@@ -138,9 +143,9 @@ Tested manually in use on the TTA DEV and PROD wikis:
 | Semantic MediaWiki | 6.0.1 |
 | Branch | `tta/5.2.0-native-media` |
 
-The `media-native-html5` branch has not been installed on a wiki. Its automated tests (PHPUnit
-on MediaWiki 1.43, 1.45 and 1.46, 258 JavaScript tests, Phan, Codecov) pass in the continuous
-integration of the upstream pull request.
+The same change, ported to the current upstream code, passed the automated tests of the upstream
+project before it was merged (PHPUnit on MediaWiki 1.43 and 1.46, 258 JavaScript tests, Phan,
+Codecov).
 
 ## Known limits
 
